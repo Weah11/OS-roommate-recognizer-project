@@ -1,7 +1,22 @@
 from pathlib import Path
 import cv2
 import numpy as np
+from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 from roommate_recognizer.recognition.engine import FaceEngine
+
+register_heif_opener()
+
+
+def load_image(path):
+    try:
+        with Image.open(path) as photo:
+            photo = ImageOps.exif_transpose(photo).convert("RGB")
+            return cv2.cvtColor(np.array(photo), cv2.COLOR_RGB2BGR)
+    except Exception as error:
+        print(f"Could not read {path}: {error}")
+        return None
+
 
 engine = FaceEngine()
 names, embeddings = [], []
@@ -10,9 +25,8 @@ for person in Path("data/enrolled").iterdir():
     if not person.is_dir():
         continue
     for photo in person.iterdir():
-        image = cv2.imread(str(photo))
+        image = load_image(photo)
         if image is None:
-            print(f"Skipped unreadable file: {photo}")
             continue
         faces = engine.embed_faces(image)
         if len(faces) != 1:
