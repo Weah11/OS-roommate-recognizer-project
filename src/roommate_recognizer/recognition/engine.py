@@ -12,9 +12,9 @@ class FaceEngine:
         self.recognizer = cv2.FaceRecognizerSF.create("models/sface.onnx", "")
         self.threshold = threshold
 
-    def embed_faces(self, image):
+    def embed_faces(self, image, max_side=1280):
         height, width = image.shape[:2]
-        scale = min(1.0, 1280 / max(height, width))
+        scale = min(1.0, max_side / max(height, width))
         if scale < 1.0:
             image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
             height, width = image.shape[:2]
@@ -32,13 +32,15 @@ class FaceEngine:
         return embeddings
 
     def embed_people(self, image):
-        result = self.person_detector(image, classes=[0], conf=0.5, device=self.device, verbose=False)[0]
+        result = self.person_detector(image, classes=[0], conf=0.5, imgsz=416, device=self.device, verbose=False)[0]
         embeddings = []
         for box in result.boxes.xyxy.tolist():
             x1, y1, x2, y2 = [int(value) for value in box]
-            crop = image[max(y1, 0):y2, max(x1, 0):x2]
+            y1 = max(y1, 0)
+            head_bottom = y1 + max((y2 - y1) // 2, 1)
+            crop = image[y1:head_bottom, max(x1, 0):x2]
             if crop.size:
-                embeddings.extend(self.embed_faces(crop))
+                embeddings.extend(self.embed_faces(crop, max_side=1280))
         return embeddings
 
     def identify(self, embedding, names, gallery):

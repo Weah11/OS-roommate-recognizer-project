@@ -14,7 +14,7 @@ def run_camera(url, buffer, stop, dropped):
                 time.sleep(0.1)
                 continue
             frame = Frame(frame_id, time.time(), image)
-            if not buffer.put_or_drop(frame):
+            if not buffer.put_latest(frame):
                 with dropped.get_lock():
                     dropped.value += 1
             frame_id += 1
