@@ -2,8 +2,7 @@
 name = "roommate-recognizer"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["opencv-python", "numpy", "python-dotenv", "pandas", "matplotlib", "psutil", "ultralytics", "pillow-heif"]
-
+dependencies = ["opencv-python==5.0.0.93", "numpy", "python-dotenv", "pandas", "matplotlib", "psutil", "ultralytics"]
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
