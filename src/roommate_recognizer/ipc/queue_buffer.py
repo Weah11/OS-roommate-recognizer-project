@@ -11,6 +11,15 @@ class QueueBuffer:
         except queue.Full:
             return False
 
+    def put_block(self, item, stop):
+        # Times out every second so it can still see stop
+        while not stop.is_set():
+            try:
+                self.frames.put(item, timeout=1)
+                return
+            except queue.Full:
+                pass
+
     def get(self, timeout=1):
         try:
             return self.frames.get(timeout=timeout)
